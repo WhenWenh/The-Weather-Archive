@@ -1,0 +1,53 @@
+@startuml
+title System Architecture
+
+left to right direction
+
+actor "User" as User
+actor "Webcam (fleet)" as Webcam <<Technology>>
+
+cloud "Amazon Web Services" as AWS {
+
+    component "FrontendWebApplication\n<<Angular, TypeScript>>" as Frontend
+
+    component "APIService\n<<Multiple Lambdas>>" as API
+
+    database "ObjectStorage\n<<S3>>" as S3
+
+    database "Database\n<<Postgres>>" as DB
+
+    component "PictureService\n<<Lambda>>" as Picture
+
+    component "VideoService\n<<Lambda>>" as Video
+
+    component "Scheduler\n<<Time-based trigger>>" as Scheduler
+}
+
+cloud "Redis Cloud" as RedisCloud {
+    database "Cache\n<<Redis>>" as Redis
+}
+
+' User interaction
+User --> Frontend : GET
+
+' Frontend communication
+Frontend --> API : GET
+
+' Webcam communication (authenticated via API key)
+Webcam --> API : POST image + topic + metadata (API key)
+
+' API persistence and retrieval
+API --> S3 : Store / Retrieve images
+API --> DB : Store / Retrieve metadata
+API <--> Redis : GET/PUT cached results
+
+' Picture processing (triggered on new DB entry / image location)
+DB --> Picture : Event (New entry / image location)
+Picture --> S3 : Retrieve original / Store compressed
+
+' Video generation (scheduled per time period)
+Scheduler --> Video : Scheduled trigger
+Video --> DB : Read entries for topic/period
+Video --> S3 : Read images / Store generated video
+
+@enduml
