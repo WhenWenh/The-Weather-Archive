@@ -2,11 +2,7 @@
 
 > **Document status.** This file is the single source of truth for the project: it bundles the
 > complete specification (overview, goal, constraints, user groups, user stories) with the arc42
-> architecture documentation, and supersedes the former separate `spec.md`.
->
-> **Documentation scope** (spec §6): Sections 4 (Solution Strategy) and 5 (Building Block View) are
-> mandatory and complete here. Sections 6–8 (Runtime View, Deployment View, Crosscutting Concepts)
-> are deliberately omitted at this draft stage.
+> architecture documentation.
 
 # 1. Introduction and Goals
 
