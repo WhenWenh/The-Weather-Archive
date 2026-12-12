@@ -7,7 +7,7 @@ import { Component, signal } from '@angular/core';
 })
 export class App {
   readonly message = signal('');
-  private readonly cities = ['Vienna', 'Berlin', 'Paris', 'London', 'Peking'];
+  private readonly cities = ['Vienna', 'Berlin', 'Paris', 'London', 'Peking', 'Amsterdam'];
 
   search(event: Event, query: string): void {
     event.preventDefault();

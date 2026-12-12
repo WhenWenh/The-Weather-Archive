@@ -9,9 +9,10 @@ Amplify Hosting stellt den statischen Angular-Build unter einer öffentlichen HT
 
 ## 1. Frontend lokal prüfen
 
-Im Angular-Projektordner mit Node.js 24 ausführen:
+Mit Node.js 24 im Stamm des Repositorys beginnen:
 
 ```bash
+cd frontend
 npm ci
 npm start
 ```
@@ -23,9 +24,17 @@ npm run build
 ls dist/weather-archive/browser/index.html
 ```
 
-Amplify veröffentlicht den Ordner, der die gebaute `index.html` direkt enthält. Für dieses Projekt lautet der Pfad `dist/weather-archive/browser`.
+Amplify veröffentlicht den Ordner, der die gebaute `index.html` direkt enthält. Relativ zu `frontend/` lautet der Pfad `dist/weather-archive/browser`.
 
 ## 2. GitHub mit Amplify verbinden
+
+### Bestehende Amplify-App umstellen
+
+Vor dem ersten Push oder Merge mit der neuen Ordnerstruktur in der bestehenden App **Hosting → Environment variables → Manage variables** öffnen. Für `main` die Variable `AMPLIFY_MONOREPO_APP_ROOT` mit dem Wert `frontend` speichern. Beim nächsten Deployment liest Amplify die `amplify.yml` aus dem Stamm des Repositorys. Nach erfolgreichem Deployment die bestehende Demo-URL prüfen. [AWS-Anleitung zur Monorepo-Konfiguration](https://docs.aws.amazon.com/amplify/hosting/userguide/monorepo-configuration.html)
+
+### Eine neue Amplify-App anlegen
+
+Die Screenshots stammen aus der ursprünglichen Einrichtung. Für die aktuelle Ordnerstruktur gelten die Pfade in den folgenden Schritten.
 
 1. In der AWS Management Console **AWS Amplify** öffnen und **Create new app** wählen.
 
@@ -37,11 +46,11 @@ Amplify veröffentlicht den Ordner, der die gebaute `index.html` direkt enthält
 
 3. Bei der Autorisierung **Only select repositories** wählen und `The-Weather-Archive` freigeben.
 
-4. In Amplify das Repository und den Branch **`main`** auswählen. **Monorepo-App-Stamm** bleibt leer, weil `package.json` direkt im Stamm des Repositorys liegt.
+4. In Amplify das Repository und den Branch **`main`** auswählen. Die Monorepo-Option aktivieren und als **Monorepo-App-Stamm** `frontend` eintragen.
 
 ![Repo auswählen](images/Amplify-Setup/Repo-auswaehlen.png)
 
-5. Unter **Build-Einstellungen** `npm run build` als Build-Befehl und `dist/weather-archive/browser` als Ausgabeverzeichnis eintragen.
+5. Unter **Build-Einstellungen** prüfen, dass Amplify die Build-Konfiguration aus der `amplify.yml` im Stamm des Repositorys übernimmt.
 
 ![App-Einstellungen](images/Amplify-Setup/App-Einstellungen.png)
 
@@ -54,26 +63,25 @@ Amplify veröffentlicht den Ordner, der die gebaute `index.html` direkt enthält
 
 ### Build-Konfiguration
 
-Die Build-Einstellungen können in der Amplify-Konsole gespeichert werden. Alternativ können wir eine `amplify.yml` neben `package.json` versionieren. Sobald sie auf `main` liegt, hat sie für diesen Branch Vorrang vor der Konfiguration in der Konsole.
+Die `amplify.yml` liegt im Stamm des Repositorys. Dort hat sie Vorrang vor der Build-Konfiguration in der Konsole. `appRoot` und `AMPLIFY_MONOREPO_APP_ROOT` haben beide den Wert `frontend`. Der Ausgabeordner ist relativ zu diesem App-Stamm angegeben.
 
 ```yaml
 version: 1
-frontend:
-  phases:
-    preBuild:
-      commands:
-        - nvm use 24
-        - npm ci --cache .npm --prefer-offline
-    build:
-      commands:
-        - npm run build
-  artifacts:
-    baseDirectory: dist/weather-archive/browser
-    files:
-      - '**/*'
-  cache:
-    paths:
-      - '.npm/**/*'
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm use 24
+            - npm ci
+        build:
+          commands:
+            - npm run build
+      artifacts:
+        baseDirectory: dist/weather-archive/browser
+        files:
+          - '**/*'
 ```
 
 Amplify installiert die Abhängigkeiten aus `package-lock.json`, führt den Angular-Build aus und veröffentlicht die Dateien aus `baseDirectory`. `package-lock.json` gehört ins Repository. `node_modules/` und `dist/` werden beim Build erzeugt und bleiben in `.gitignore`. [AWS-Build-Konfiguration](https://docs.aws.amazon.com/amplify/latest/userguide/build-settings.html) · [Node.js-Version für Amplify-Builds](https://docs.aws.amazon.com/amplify/latest/userguide/troubleshooting-general.html)
@@ -81,11 +89,11 @@ Amplify installiert die Abhängigkeiten aus `package-lock.json`, führt den Angu
 ## 3. Automatisches Deployment testen
 
 1. Prüfen, ob Auto-Build für `main` aktiv ist.
-2. In `src/app/app.html` den Buttontext vorübergehend von `Search` zu `Search city` ändern.
-3. Die Änderung committen und auf `main` pushen. Wenn das Team Pull Requests nutzt, den Pull Request nach `main` mergen.
+2. In `frontend/src/app/app.html` den Buttontext vorübergehend von `Search` zu `Search city` ändern.
+3. Die Änderung vom Stamm des Repositorys aus committen und auf `main` pushen. Wenn das Team Pull Requests nutzt, den Pull Request nach `main` mergen.
 
    ```bash
-   git add src/app/app.html
+   git add frontend/src/app/app.html
    git commit -m "Test Amplify deployment"
    git push origin main
    ```
@@ -97,9 +105,9 @@ Ein lokaler Produktionsbuild ist für diesen Test optional. Bei einem fehlgeschl
 
 ## 4. Bilder im Angular-Frontend hinzufügen
 
-Das Logo beispielsweise als `public/images/weather-archive-logo.png` speichern. Angular kopiert den Inhalt von `public/` beim Build in den Ausgabeordner. Daher lautet die URL im Browser `/images/weather-archive-logo.png`.
+Das Logo beispielsweise als `frontend/public/images/weather-archive-logo.png` speichern. Angular kopiert den Inhalt von `frontend/public/` beim Build in den Ausgabeordner. Daher lautet die URL im Browser `/images/weather-archive-logo.png`.
 
-In `src/app/app.html` die bestehende Logo-Überschrift bei Bedarf so ersetzen:
+In `frontend/src/app/app.html` die bestehende Logo-Überschrift bei Bedarf so ersetzen:
 
 ```html
 <h1 class="logo">
@@ -107,7 +115,7 @@ In `src/app/app.html` die bestehende Logo-Überschrift bei Bedarf so ersetzen:
 </h1>
 ```
 
-In `src/app/app.css` ergänzen, damit sich das Logo auf schmalen Bildschirmen verkleinert:
+In `frontend/src/app/app.css` ergänzen, damit sich das Logo auf schmalen Bildschirmen verkleinert:
 
 ```css
 .logo img {
@@ -118,7 +126,7 @@ In `src/app/app.css` ergänzen, damit sich das Logo auf schmalen Bildschirmen ve
 }
 ```
 
-Mit `npm start` lokal prüfen. Anschließend das Bild und die geänderten Dateien gemeinsam committen. Beim nächsten Deployment wird das Bild mit veröffentlicht.
+Mit `npm start` aus `frontend/` lokal prüfen. Anschließend das Bild und die geänderten Dateien gemeinsam committen. Beim nächsten Deployment wird das Bild mit veröffentlicht.
 
 ## Kosten und automatische Builds
 
