@@ -89,6 +89,21 @@ variable "redis_password" {
   default   = ""
 }
 
+variable "vpc_cidr" {
+  type    = string
+  default = "10.0.0.0/16"
+}
+
+variable "public_subnet_cidrs" {
+  type    = list(string)
+  default = ["10.0.0.0/24", "10.0.1.0/24"]
+}
+
+variable "private_subnet_cidrs" {
+  type    = list(string)
+  default = ["10.0.10.0/24", "10.0.11.0/24"]
+}
+
 locals {
   name = "${var.project_name}-${var.environment}"
 
@@ -104,15 +119,10 @@ locals {
   get_routes = toset(["topics", "availability", "data"])
 }
 
-data "aws_vpc" "default" {
-  default = true
-}
+data "aws_region" "current" {}
 
-data "aws_subnets" "default" {
-  filter {
-    name   = "vpc-id"
-    values = [data.aws_vpc.default.id]
-  }
+data "aws_availability_zones" "available" {
+  state = "available"
 }
 
 # ---------------------------------------------------------------------------
@@ -154,20 +164,117 @@ resource "aws_s3_bucket_public_access_block" "media" {
 }
 
 # ---------------------------------------------------------------------------
-# Metadata storage (RDS Postgres) in the default VPC.
-#
-# Draft networking note: the Lambdas are attached to the default VPC's public
-# subnets so they can reach the private RDS instance. Such ENIs have no public
-# IP, so they have *no* internet egress. Reaching Redis Cloud (AD-03) therefore
-# still requires a NAT gateway plus private subnets (or an AWS PrivateLink
-# endpoint) before the cache path can work. This is intentionally left out of
-# the draft to keep it small; add it before wiring Redis into the Lambdas.
+# Networking: dedicated VPC with public subnets (NAT) and private subnets
+# (RDS + Lambdas). Lambdas reach S3, Secrets Manager and Redis Cloud through
+# the NAT gateway; S3 traffic also uses a free gateway endpoint. RDS stays
+# private inside the VPC.
+# ---------------------------------------------------------------------------
+
+resource "aws_vpc" "main" {
+  cidr_block           = var.vpc_cidr
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+
+  tags = merge(local.tags, { Name = "${local.name}-vpc" })
+}
+
+resource "aws_internet_gateway" "main" {
+  vpc_id = aws_vpc.main.id
+
+  tags = merge(local.tags, { Name = "${local.name}-igw" })
+}
+
+resource "aws_subnet" "public" {
+  count = length(var.public_subnet_cidrs)
+
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = var.public_subnet_cidrs[count.index]
+  availability_zone       = element(data.aws_availability_zones.available.names, count.index)
+  map_public_ip_on_launch = true
+
+  tags = merge(local.tags, { Name = "${local.name}-public-${count.index}" })
+}
+
+resource "aws_subnet" "private" {
+  count = length(var.private_subnet_cidrs)
+
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = var.private_subnet_cidrs[count.index]
+  availability_zone = element(data.aws_availability_zones.available.names, count.index)
+
+  tags = merge(local.tags, { Name = "${local.name}-private-${count.index}" })
+}
+
+resource "aws_eip" "nat" {
+  domain = "vpc"
+
+  tags = merge(local.tags, { Name = "${local.name}-nat" })
+}
+
+resource "aws_nat_gateway" "main" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public[0].id
+
+  tags = merge(local.tags, { Name = "${local.name}-nat" })
+
+  depends_on = [aws_internet_gateway.main]
+}
+
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
+
+  tags = merge(local.tags, { Name = "${local.name}-public" })
+}
+
+resource "aws_route" "public_internet" {
+  route_table_id         = aws_route_table.public.id
+  destination_cidr_block = "0.0.0.0/0"
+  gateway_id             = aws_internet_gateway.main.id
+}
+
+resource "aws_route_table_association" "public" {
+  count = length(aws_subnet.public)
+
+  subnet_id      = aws_subnet.public[count.index].id
+  route_table_id = aws_route_table.public.id
+}
+
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+
+  tags = merge(local.tags, { Name = "${local.name}-private" })
+}
+
+resource "aws_route" "private_nat" {
+  route_table_id         = aws_route_table.private.id
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = aws_nat_gateway.main.id
+}
+
+resource "aws_route_table_association" "private" {
+  count = length(aws_subnet.private)
+
+  subnet_id      = aws_subnet.private[count.index].id
+  route_table_id = aws_route_table.private.id
+}
+
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id            = aws_vpc.main.id
+  service_name      = "com.amazonaws.${data.aws_region.current.name}.s3"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = [aws_route_table.private.id]
+
+  tags = merge(local.tags, { Name = "${local.name}-s3" })
+}
+
+# ---------------------------------------------------------------------------
+# Metadata storage (RDS Postgres) in the private subnets.
 # ---------------------------------------------------------------------------
 
 resource "aws_security_group" "lambda" {
   name_prefix = "${local.name}-lambda-"
   description = "Egress for Weather Archive Lambda functions"
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = aws_vpc.main.id
 
   egress {
     from_port   = 0
@@ -186,7 +293,7 @@ resource "aws_security_group" "lambda" {
 resource "aws_security_group" "db" {
   name_prefix = "${local.name}-db-"
   description = "Postgres access from Weather Archive Lambdas"
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = aws_vpc.main.id
 
   ingress {
     description     = "Postgres from Lambda security group"
@@ -212,7 +319,7 @@ resource "aws_security_group" "db" {
 
 resource "aws_db_subnet_group" "main" {
   name       = "${local.name}-db"
-  subnet_ids = data.aws_subnets.default.ids
+  subnet_ids = aws_subnet.private[*].id
 
   tags = local.tags
 }
@@ -461,7 +568,7 @@ resource "aws_lambda_function" "api" {
   memory_size      = 512
 
   vpc_config {
-    subnet_ids         = data.aws_subnets.default.ids
+    subnet_ids         = aws_subnet.private[*].id
     security_group_ids = [aws_security_group.lambda.id]
   }
 
@@ -502,7 +609,7 @@ resource "aws_lambda_function" "picture" {
   # an open point (arc42 9.2). Attach the trigger once the mechanism is chosen.
 
   vpc_config {
-    subnet_ids         = data.aws_subnets.default.ids
+    subnet_ids         = aws_subnet.private[*].id
     security_group_ids = [aws_security_group.lambda.id]
   }
 
@@ -532,7 +639,7 @@ resource "aws_lambda_function" "video" {
   memory_size      = 2048
 
   vpc_config {
-    subnet_ids         = data.aws_subnets.default.ids
+    subnet_ids         = aws_subnet.private[*].id
     security_group_ids = [aws_security_group.lambda.id]
   }
 
@@ -723,6 +830,18 @@ resource "aws_lambda_permission" "video_events" {
 
 output "media_bucket" {
   value = aws_s3_bucket.media.bucket
+}
+
+output "vpc_id" {
+  value = aws_vpc.main.id
+}
+
+output "private_subnet_ids" {
+  value = aws_subnet.private[*].id
+}
+
+output "nat_gateway_id" {
+  value = aws_nat_gateway.main.id
 }
 
 output "db_endpoint" {
