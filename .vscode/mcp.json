@@ -2,6 +2,8 @@
   // For more information, visit: https://angular.dev/ai/mcp
   "servers": {
     "angular-cli": {
+      "type": "stdio",
+      "cwd": "${workspaceFolder}/frontend",
       "command": "npx",
       "args": ["-y", "@angular/cli", "mcp"]
     }

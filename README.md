@@ -1,16 +1,20 @@
-# WeatherArchive
+# The Weather Archive
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.31.
+The Angular application lives in `frontend/`. Project documentation lives in `doc/`. See the [Amplify setup guide](doc/amplify-setup.md) for deployment.
 
 ## Development server
 
-To start a local development server, run:
+Use Node.js 24 and run the following from the repository root:
 
 ```bash
-ng serve
+cd frontend
+npm ci
+npm start
 ```
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+
+Run the remaining Angular commands from `frontend/`.
 
 ## Code scaffolding
 
@@ -31,17 +35,17 @@ ng generate --help
 To build the project run:
 
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The production build writes the site to `frontend/dist/weather-archive/browser/`, relative to the repository root.
 
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
 
 ```bash
-ng test
+npm test
 ```
 
 ## Running end-to-end tests
