@@ -107,7 +107,7 @@ The user stories are quoted word-for-word from the specification, grouped by act
 | Client | Austrian company that installed the webcams | A web application that displays historical weather data (video + hourly-averaged plots) from its webcams. |
 | User | — | Browse historical weather data by city/topic; see video and weather plots; get clear error messages. |
 | Webcam (device/operator) | Webcams of the client company | Reliably POST image + topic + metadata via REST API using an API key; receive clear error codes. |
-| Project team / DevOps | `Maximilian Prawda`, `Andrij Romashchuk`, `Wenhao Wen`, `Michael Stangl`| Implement the specified functionality using the required technologies; keep the solution simple and complete.; Run and maintain AWS/Redis components, scheduled video generation, and storage. |
+| Project team / DevOps | Maximilian Prawda, Andrij Romashchuk, Wenhao Wen, Michael Stangl | Implement the specified functionality using the required technologies; keep the solution simple and complete; run and maintain AWS/Redis components, scheduled video generation, and storage. |
 
 <!-- pagebreak -->
 
@@ -180,7 +180,10 @@ WA --> Webcam : Success / error code
 
 ```plantuml
 @startuml
-left to right direction
+skinparam defaultFontSize 12
+skinparam componentStyle rectangle
+top to bottom direction
+
 actor "User" as User
 actor "Webcam\n<<HTTP client>>" as Webcam
 
@@ -189,23 +192,23 @@ rectangle "The Weather Archive" as WA {
   component "APIService\n<<API Gateway + Lambdas>>" as API
 }
 
-cloud "AWS managed services" as AWS {
+rectangle "AWS managed services" as AWS {
   database "ObjectStorage\n<<S3>>" as S3
   database "Database\n<<Postgres>>" as DB
 }
 
-cloud "Redis Cloud" as RedisCloud {
+rectangle "Redis Cloud" as RedisCloud {
   database "Cache\n<<Redis>>" as Redis
 }
 
-User --> Frontend : HTTPS / Browser
-User --> S3 : HTTPS GET video (presigned URL)
-Frontend --> API : HTTPS GET
-Webcam --> API : HTTPS POST + API key
-Webcam --> S3 : HTTPS PUT image (presigned URL)
-API --> S3 : S3 API over HTTPS
-API --> DB : SQL over TLS
-API <--> Redis : Redis protocol over TLS
+User --> Frontend : HTTPS
+Frontend -right-> API : HTTPS GET
+Webcam --> API : HTTPS POST\n+ API key
+User ..> S3 : HTTPS GET video\n(presigned URL)
+Webcam ..> S3 : HTTPS PUT image\n(presigned URL)
+API --> S3 : S3 API\n(HTTPS)
+API --> DB : SQL\n(TLS)
+API --> Redis : Redis protocol\n(TLS)
 @enduml
 ```
 
