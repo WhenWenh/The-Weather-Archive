@@ -3,6 +3,13 @@
 > **Document status.** This file is the single source of truth for the project: it bundles the
 > complete specification (overview, goal, constraints, user groups, user stories) with the arc42
 > architecture documentation.
+>
+> **Scope of this draft.** It contains chapters 1-5 and 9 plus a short glossary (chapter 12).
+> Chapters 6 (Runtime View), 7 (Deployment View), 8 (Crosscutting Concepts), 10 (Quality
+> Requirements) and 11 (Risks and Technical Debt) are intentionally left out at this stage.
+>
+> **Diagrams.** All diagrams are PlantUML. GitHub and Moodle do not render PlantUML code blocks,
+> so for submission the diagrams are exported as PNG/SVG (or the whole document as PDF).
 
 # 1. Introduction and Goals
 
@@ -24,37 +31,64 @@ The pictures from the webcam are in high resolution and should be compressed to 
 - **Webcams**: can send data to the API (via an API Key).
 - **Users**: can retrieve the weather data (video + plots for a specific city)
 
-### Functional requirements (User Stories, word-for-word)
-1. As a user, I want to navigate to “The Weather Archive” application in the browser and see a logo and a search bar with a button. (similar to the Google Homepage).
-2. As a user, I would like to type into the search bar and to retrieve autocomplete results (topics e.g. cities) in a list.
-3. As a user, I am only able to choose topics (e.g. cities) from the autocomplete.
-4. As a user, I want to retrieve an error message when I am searching for a topic that is not in the autocomplete list.
-5. As a user, I would like to be taken to a new site when I select a valid topic from the autocomplete and click on the search button.
-6. As a user, I would like to see a heading (topic, e.g. Vienna), a video (a compilation of the time period), a plot of the metadata (temperature, humidity, air pressure - of that time period), a date-picker, and a slider to select the hour of the day on the new page.
-7. As a user, I am only able to select dates that are available.
-8. As a user, I can only select hours that are available for the selected date.
-9. As a user, I want to see the logo of “The Weather Archive” on the new page so that I can navigate back to the homepage when I click on it.
-10. As a user, I would like to receive good (human-readable) error messages when something goes wrong.
-11. As a webcam, I would like to be able to communicate via a RESTful Interface to POST data (an image, the topic, and metadata) to the API.
-12. As a webcam, I want to use an API key when communicating with the API to ensure only authenticated users can POST data.
-13. As a webcam, I would like to receive good error codes when something goes wrong.
-14. As API, I would like to be able to store an image in an object storage.
-15. As API, I want to be able to store data (image location, topic, timestamps, metadata) in a database
-16. As API, I would like to be able to retrieve the data from the database
-17. As API, I would like to be able to retrieve data from the S3 Bucket
-18. As API, I want to be able to store data in the Redis Cache
-19. As API, I would like to be able to retrieve data from the Cache
-20. As API, I will not access the DB if the requested topic and time period is already in the Redis cache
-21. As API, I will return the cached results if the requested topic and time period is already in the Redis cache
-22. As PictureService, I want to get notified when a new entry was made to the database (e.g. image location)
-23. As PictureService, I would like to be able to retrieve data from the S3 Bucket
-24. As PictureService, I would like to be able to store data in the S3 Bucket
-25. As PictureService, I want to be able to resize an image (compress)
-26. As VideoService, I would like to be scheduled for a specific time period
-27. As VideoService, I would like to be able to read the database
-28. As VideoService, I would like to be able to create a video based on the images of that topic (that were sent from the webcam).
-29. As VideoService, I will only create a video per time period (so a picture that was already used in a past video will not be used for the new schedule).
-30. As VideoService, I want to be able to store a video in a S3 Bucket
+### Functional requirements (User Stories)
+
+The user stories are quoted word-for-word from the specification, grouped by actor.
+
+#### User (Stories 1-10)
+
+| # | User story |
+|---|---|
+| 1 | As a user, I want to navigate to “The Weather Archive” application in the browser and see a logo and a search bar with a button. (similar to the Google Homepage). |
+| 2 | As a user, I would like to type into the search bar and to retrieve autocomplete results (topics e.g. cities) in a list. |
+| 3 | As a user, I am only able to choose topics (e.g. cities) from the autocomplete. |
+| 4 | As a user, I want to retrieve an error message when I am searching for a topic that is not in the autocomplete list. |
+| 5 | As a user, I would like to be taken to a new site when I select a valid topic from the autocomplete and click on the search button. |
+| 6 | As a user, I would like to see a heading (topic, e.g. Vienna), a video (a compilation of the time period), a plot of the metadata (temperature, humidity, air pressure - of that time period), a date-picker, and a slider to select the hour of the day on the new page. |
+| 7 | As a user, I am only able to select dates that are available. |
+| 8 | As a user, I can only select hours that are available for the selected date. |
+| 9 | As a user, I want to see the logo of “The Weather Archive” on the new page so that I can navigate back to the homepage when I click on it. |
+| 10 | As a user, I would like to receive good (human-readable) error messages when something goes wrong. |
+
+#### Webcam (Stories 11-13)
+
+| # | User story |
+|---|---|
+| 11 | As a webcam, I would like to be able to communicate via a RESTful Interface to POST data (an image, the topic, and metadata) to the API. |
+| 12 | As a webcam, I want to use an API key when communicating with the API to ensure only authenticated users can POST data. |
+| 13 | As a webcam, I would like to receive good error codes when something goes wrong. |
+
+#### API (Stories 14-21)
+
+| # | User story |
+|---|---|
+| 14 | As API, I would like to be able to store an image in an object storage. |
+| 15 | As API, I want to be able to store data (image location, topic, timestamps, metadata) in a database |
+| 16 | As API, I would like to be able to retrieve the data from the database |
+| 17 | As API, I would like to be able to retrieve data from the S3 Bucket |
+| 18 | As API, I want to be able to store data in the Redis Cache |
+| 19 | As API, I would like to be able to retrieve data from the Cache |
+| 20 | As API, I will not access the DB if the requested topic and time period is already in the Redis cache |
+| 21 | As API, I will return the cached results if the requested topic and time period is already in the Redis cache |
+
+#### PictureService (Stories 22-25)
+
+| # | User story |
+|---|---|
+| 22 | As PictureService, I want to get notified when a new entry was made to the database (e.g. image location) |
+| 23 | As PictureService, I would like to be able to retrieve data from the S3 Bucket |
+| 24 | As PictureService, I would like to be able to store data in the S3 Bucket |
+| 25 | As PictureService, I want to be able to resize an image (compress) |
+
+#### VideoService (Stories 26-30)
+
+| # | User story |
+|---|---|
+| 26 | As VideoService, I would like to be scheduled for a specific time period |
+| 27 | As VideoService, I would like to be able to read the database |
+| 28 | As VideoService, I would like to be able to create a video based on the images of that topic (that were sent from the webcam). |
+| 29 | As VideoService, I will only create a video per time period (so a picture that was already used in a past video will not be used for the new schedule). |
+| 30 | As VideoService, I want to be able to store a video in a S3 Bucket |
 
 ## 1.2 Quality Goals
 
@@ -68,12 +102,14 @@ The pictures from the webcam are in high resolution and should be compressed to 
 
 ## 1.3 Stakeholders
 
-| Role/Name | Contact | Expectations |
+| Role | Name / contact | Expectations |
 |---|---|---|
-| User | TBD | Browse historical weather data by city/topic; see video and weather plots; get clear error messages. |
-| Webcam (device/operator) | TBD | Reliably POST image + topic + metadata via REST API using an API key; receive clear error codes. |
-| Project team / developers | TBD | Implement the specified functionality using the required technologies; keep the solution simple and complete. |
-| Operators / maintainers | TBD | Run and maintain AWS/Redis components, scheduled video generation, and storage. |
+| Client | Austrian company that installed the webcams | A web application that displays historical weather data (video + hourly-averaged plots) from its webcams. |
+| User | — | Browse historical weather data by city/topic; see video and weather plots; get clear error messages. |
+| Webcam (device/operator) | Webcams of the client company | Reliably POST image + topic + metadata via REST API using an API key; receive clear error codes. |
+| Project team / DevOps | `Maximilian Prawda`, `Andrij Romashchuk`, `Wenhao Wen`, `Michael Stangl`| Implement the specified functionality using the required technologies; keep the solution simple and complete.; Run and maintain AWS/Redis components, scheduled video generation, and storage. |
+
+<!-- pagebreak -->
 
 <a id="section-constraints"></a>
 
@@ -83,30 +119,32 @@ The pictures from the webcam are in high resolution and should be compressed to 
 
 | ID | Constraint | Background / motivation |
 |---|---|---|
-| C-01 | Object storage must be AWS S3; metadata storage must be AWS RDS Postgres; AWS Lambdas must be used where possible. | Technical specification. |
-| C-02 | Caching must use Redis Cloud (Redis). | Technical specification. |
-| C-03 | The archive must be accessible through a web browser (HTML/JS/CSS). | Technical specification; no client installation possible. Implemented as an Angular/TypeScript SPA, which builds to HTML/CSS/JS. |
-| C-04 | No programming language is prescribed. | Technical specification; leaves implementation choice to the team. |
+| C‑01 | Object storage must be AWS S3; metadata storage must be AWS RDS Postgres; AWS Lambdas must be used where possible. | Technical specification. |
+| C‑02 | Caching must use Redis Cloud (Redis). | Technical specification. |
+| C‑03 | The archive must be accessible through a web browser (HTML/JS/CSS). | Technical specification; no client installation possible. Implemented as an Angular/TypeScript SPA, which builds to HTML/CSS/JS. |
+| C‑04 | No programming language is prescribed. | Technical specification; the team's choice is documented in [Section 4](#section-solution-strategy). |
 
 ## 2.2 Organizational Constraints
 
 | ID | Constraint | Background / motivation |
 |---|---|---|
-| C-05 | `WeatherArchive.puml` is the source of truth for diagrams; documentation follows arc42. | Team convention; keeps diagrams and text in sync. |
+| C‑05 | `WeatherArchive.puml` is the source of truth for diagrams; documentation follows arc42. | Team convention; keeps diagrams and text in sync. |
 
 ## 2.3 Assumptions and Volumetrics
 
-Derived from the specification (one picture every 5 minutes per webcam). These numbers size ingestion, storage and video generation; only the first two are stated by the specification, the rest are working assumptions.
+Only the picture interval is stated by the specification. All other numbers are derived from it or are working assumptions; they size ingestion, storage and video generation.
 
 | Quantity | Value | Source / note |
 |---|---|---|
 | Picture interval | 5 minutes | Specification — no live streaming, single pictures instead. |
-| Pictures per webcam per day | 288 | 24 h × 60 / 5. |
-| Pictures per webcam per hour | 12 | 60 / 5 — frame count of a one-hour video, sample count for one hourly average. |
+| Pictures per webcam per day | 288 | Derived: 24 h × 60 / 5. |
+| Pictures per webcam per hour | 12 | Derived: 60 / 5 — frame count of a one-hour video, sample count for one hourly average. |
 | Fleet size | 6 configured topics (Vienna, Berlin, Paris, London, Amsterdam, Peking); additional major cities worldwide TBD | Assumption — drives S3 layout, scheduler fan-out and render cost (AD-05). |
-| Image resolution / file size | High resolution; pixels and bytes TBD | Specification — motivates compression (AD-04). |
+| Image resolution / file size | High resolution; pixels and bytes TBD | Specification — motivates compression (AD-04) and direct upload to S3 (AD-07). |
 | Metadata per picture | Temperature, humidity, air pressure, timestamp, plus topic and image location | Specification (Stories 14-15). |
 | Retention | Unbounded historical archive; no deletion policy defined | Assumption — storage grows monotonically. |
+
+<!-- pagebreak -->
 
 # 3. Context and Scope
 
@@ -114,9 +152,7 @@ Derived from the specification (one picture every 5 minutes per webcam). These n
 
 ## 3.1 Business Context
 
-The Weather Archive collects webcam images and weather metadata from city webcams and provides a browser-based interface for users to explore historical weather visuals and aggregated values.
-
-**Business context diagram (from `WeatherArchive.puml`, simplified):**
+The Weather Archive collects webcam images and weather metadata from city webcams and provides a browser-based interface for users to explore historical weather visuals and aggregated values. In the business context the system is a black box; its internal structure is shown in [Section 5](#section-building-block-view).
 
 ```plantuml
 @startuml
@@ -124,14 +160,12 @@ left to right direction
 actor "User" as User
 actor "Webcam" as Webcam <<Technology>>
 
-rectangle "The Weather Archive" {
-  component "FrontendWebApplication" as Frontend
-  component "APIService" as API
-}
+rectangle "The Weather Archive" as WA
 
-User --> Frontend : Browse topics, view video/plots
-Frontend --> API : Read requests (topics, data)
-Webcam --> API : POST image + topic + metadata (API key)
+User --> WA : Search topic, select date/hour
+WA --> User : Topic page with video, plot, errors
+Webcam --> WA : Image + topic + metadata (API key)
+WA --> Webcam : Success / error code
 @enduml
 ```
 
@@ -152,7 +186,7 @@ actor "Webcam\n<<HTTP client>>" as Webcam
 
 rectangle "The Weather Archive" as WA {
   component "FrontendWebApplication\n<<Angular, TypeScript>>" as Frontend
-  component "APIService\n<<Multiple Lambdas>>" as API
+  component "APIService\n<<API Gateway + Lambdas>>" as API
 }
 
 cloud "AWS managed services" as AWS {
@@ -165,8 +199,10 @@ cloud "Redis Cloud" as RedisCloud {
 }
 
 User --> Frontend : HTTPS / Browser
+User --> S3 : HTTPS GET video (presigned URL)
 Frontend --> API : HTTPS GET
 Webcam --> API : HTTPS POST + API key
+Webcam --> S3 : HTTPS PUT image (presigned URL)
 API --> S3 : S3 API over HTTPS
 API --> DB : SQL over TLS
 API <--> Redis : Redis protocol over TLS
@@ -175,30 +211,58 @@ API <--> Redis : Redis protocol over TLS
 
 | Interface | Channel / technology | Input/Output mapping |
 |---|---|---|
-| User -> Frontend | Browser, HTTPS, Angular/TypeScript SPA (HTML/CSS/JS output) | Requests pages; receives search, topic page, video, plot, date-picker, hour slider. |
-| Frontend -> APIService | HTTPS (GET) | Requests topics/autocomplete, availability, video/plot data; receives JSON data. |
-| Webcam -> APIService | REST over HTTPS, API key | Image + topic + metadata in; success/error code out. |
-| APIService -> ObjectStorage | S3 API over HTTPS | Put original images; get images/videos for reads. |
-| APIService -> Database | SQL over TLS | Put/read image location, topic, timestamp, metadata. |
-| APIService <-> Cache | Redis protocol over TLS | Get cached result; put cache entry on miss. |
+| User → Frontend | Browser, HTTPS, Angular/TypeScript SPA (HTML/CSS/JS output) | Requests pages; receives search, topic page, video, plot, date-picker, hour slider. |
+| User → ObjectStorage | HTTPS GET on a presigned URL (AD-07) | Loads the video of the selected period. |
+| Frontend → APIService | HTTPS (GET) | Requests topics/autocomplete, availability, video/plot data; receives JSON data. |
+| Webcam → APIService | REST over HTTPS, API key | Topic + metadata in; presigned upload URL or error code out (AD-07). |
+| Webcam → ObjectStorage | HTTPS PUT on a presigned URL (AD-07) | Original image in; success/error code out. |
+| APIService → ObjectStorage | S3 API over HTTPS | Creates presigned upload/download URLs; reads objects. |
+| APIService → Database | SQL over TLS | Put/read image location, topic, timestamp, metadata. |
+| APIService ↔ Cache | Redis protocol over TLS | Get cached result; put cache entry on miss. |
 
 Internal decomposition — PictureService, VideoService, Scheduler, and their event/trigger flows — is described in [Section 5](#section-building-block-view) and is not repeated here.
 
-> **Current draft status:** the frontend draft is a static Angular component. It does not yet call the APIService, so the `Frontend -> APIService` interfaces above describe the target design, not the current implementation. See the [FrontendWebApplication status note](#frontendwebapplication-status) in Section 5.
+> **Current draft status:** the frontend draft is a static Angular component. It does not yet call the APIService, so the `Frontend → APIService` interfaces above describe the target design, not the current implementation. See the [FrontendWebApplication status note](#frontendwebapplication-status) in Section 5.
+
+<!-- pagebreak -->
+
+<a id="section-solution-strategy"></a>
 
 # 4. Solution Strategy
 
-| Goal / requirement | Solution approach |
+## 4.1 Guiding principle: serverless
+
+All application logic runs in AWS Lambdas (C-01), triggered by API Gateway, S3 events and an EventBridge schedule. Only the database (RDS Postgres) and the cache (Redis Cloud) are always-on services, as required by C-01 and C-02.
+
+## 4.2 Technology decisions
+
+| Topic | Decision |
 |---|---|
-| Browser-accessible web application | An Angular/TypeScript frontend web application (compiled to HTML/CSS/JS) served to users in the browser; it communicates with the backend via HTTP GET requests. |
-| Webcam ingestion via REST | APIService exposes RESTful endpoints; webcams POST image + topic + metadata and authenticate with an API key. |
-| Required technologies | Use AWS S3 (images/videos), AWS RDS Postgres (metadata), AWS Lambdas where possible (API/Picture/Video services), and Redis Cloud for cache. No programming language is prescribed. |
-| Store images and metadata | API stores images in S3 and stores image location/topic/timestamp/metadata in Postgres. |
-| Fast repeated reads / reduced DB load | API uses Redis cache (GET/PUT). For a requested topic and time period already in cache, API returns cached results and does not access the DB. |
-| Image size reduction | PictureService is triggered on a new DB entry/image location, retrieves the original image from S3, compresses/resizes it, and stores the compressed result in S3. |
-| Video generation | VideoService is time-scheduled for a specific period, reads relevant DB entries for the topic/period, creates a video from images for that topic/period, and stores the video in S3. A picture used in a past video is not reused for a new schedule. |
-| Usable search and detail view | Frontend provides autocomplete topic search (only selectable topics), topic detail page with heading, video, metadata plot (hourly averages), date-picker, and hour slider; only available dates/hours are selectable. |
-| Error handling | User-facing errors are human-readable; webcam/API errors return good error codes. |
+| Frontend | Angular + TypeScript SPA (C-03), hosted on AWS Amplify Hosting (see [`amplify-setup.md`](amplify-setup.md)). |
+| Backend language | TypeScript on the Node.js Lambda runtime. |
+| Image compression | `sharp` in the PictureService Lambda. |
+| Video rendering | FFmpeg as Lambda layer in the VideoService Lambda. |
+| Plot | Chart.js in the frontend. |
+
+## 4.3 Decomposition
+
+The system is cut along the three data flows of the specification:
+
+1. **Ingestion** — webcam → API Gateway (API key) → `ingest` Lambda → Postgres entry + presigned S3 upload (AD-01, AD-07).
+2. **Processing** — S3 upload → PictureService (compression, AD-04); hourly EventBridge rule → VideoService (video per topic and hour, AD-05).
+3. **Reading** — browser → API Gateway → read Lambdas → Redis (cache-aside) → Postgres; video delivered via presigned S3 URL (AD-03, AD-07).
+
+## 4.4 Quality goals and the measures that address them
+
+| Quality goal | Measures |
+|---|---|
+| Usability | Google-like home page, autocomplete topic search, one detail page per topic with date-picker, hour slider, video and plot (AD-06). |
+| Correctness in UI | Only valid topics and available dates/hours can be selected (AD-06). |
+| Security (ingestion) | API key on the ingestion endpoint (AD-01); presigned upload URLs (AD-07); database only reachable inside the VPC (AD-08). |
+| Performance / efficiency | Cache-aside in Redis, no DB access on cache hit (AD-03); compressed images and pre-rendered videos (AD-04, AD-05); media delivered directly from S3 (AD-07). |
+| Understandable error handling | Human-readable messages in the UI, good error codes for API clients (AD-06). |
+
+<!-- pagebreak -->
 
 <a id="section-building-block-view"></a>
 
@@ -206,162 +270,224 @@ Internal decomposition — PictureService, VideoService, Scheduler, and their ev
 
 ## 5.1 Whitebox Overall System
 
-***Overview Diagram***
-
-The overall system decomposition follows `WeatherArchive.puml`: a browser frontend, an API layer, storage/cache components, and two processing services (picture compression and scheduled video generation).
+### Overview diagram
 
 ```plantuml
 @startuml
-left to right direction
+skinparam defaultFontSize 12
+skinparam componentStyle rectangle
+top to bottom direction
+
 actor "User" as User
-actor "Webcam" as Webcam <<Technology>>
-cloud "Amazon Web Services" as AWS {
-  component "FrontendWebApplication\n<<Angular, TypeScript>>" as Frontend
-  component "APIService\n<<Multiple Lambdas>>" as API
+actor "Webcam\n(fleet)" as Webcam
+
+rectangle "Amazon Web Services" as AWS {
+  component "FrontendWebApplication\n<<Angular, Amplify Hosting>>" as Frontend
+  component "APIService\n<<API Gateway + Lambdas>>" as API
+  database "Database\n<<RDS Postgres>>" as DB
   database "ObjectStorage\n<<S3>>" as S3
-  database "Database\n<<Postgres>>" as DB
   component "PictureService\n<<Lambda>>" as Picture
   component "VideoService\n<<Lambda>>" as Video
-  component "Scheduler\n<<Time-based trigger>>" as Scheduler
+  component "Scheduler\n<<EventBridge rule>>" as Scheduler
 }
-cloud "Redis Cloud" as RedisCloud {
+
+rectangle "Redis Cloud" as RedisCloud {
   database "Cache\n<<Redis>>" as Redis
 }
-User --> Frontend : GET
-Frontend --> API : GET
-Webcam --> API : POST image + topic + metadata
-API --> S3 : Store / Retrieve images
-API --> DB : Store / Retrieve metadata
-API <--> Redis : GET/PUT cached results
-DB --> Picture : Event (New entry / image location)
-Picture --> S3 : Retrieve original / Store compressed
-Scheduler --> Video : Scheduled trigger
-Video --> DB : Read entries for topic/period
-Video --> S3 : Read images / Store generated video
+
+User --> Frontend : HTTPS GET
+User ..> S3 : video\n(presigned)
+Frontend --> API : GET topics /\navailability / data
+Webcam --> API : POST metadata\n(API key)
+Webcam ..> S3 : PUT image\n(presigned)
+API --> DB : store / read\nmetadata
+API --> S3 : presign URLs
+API -left-> Redis
+S3 --> Picture : ObjectCreated\n(originals/)
+Picture --> S3 : store compressed
+Picture --> DB : update entry
+Scheduler -right-> Video : hourly cron
+Video --> DB : read / mark entries
+Video --> S3 : read images /\nstore MP4
 @enduml
 ```
 
-Motivation
-:   The decomposition separates user-facing delivery, ingestion/API, persistent storage, caching, image processing, and scheduled video generation. This maps directly to the required technologies and user stories.
+*Source: `WeatherArchive.puml`.*
 
-Contained Building Blocks
-:   
+<a id="deviations-from-the-specification-diagram"></a>
+
+### Deviations from the specification diagram
+
+The diagram above starts from the diagram in the specification but deviates in three points:
+
+1. **PictureService and VideoService access S3 and the DB directly** instead of going through the APIService. Stories 23, 24 and 27 explicitly give both services read/write access to S3 and the database.
+2. **The schedule is a separate Scheduler building block** (an EventBridge rule) that triggers the VideoService, instead of a time-based event sent to the APIService. Story 26 asks for the VideoService itself to be scheduled.
+3. **Images and videos bypass the APIService** (webcam PUT and browser GET on presigned S3 URLs) because of the Lambda payload limit (AD-07). PictureService is therefore notified by the S3 upload of the new entry's image instead of by the DB insert itself (AD-04).
+
+The frontend is drawn as one component instead of `<<HTML, JS, CSS>>` (it is an Angular build of exactly those files), and the webcams are drawn as one fleet actor.
+
+### Contained building blocks
+
 | Building block | Responsibility |
 |---|---|
-| FrontendWebApplication | Angular browser UI for home/search, autocomplete, topic detail page (video, plot, date-picker, hour slider), navigation and human-readable errors. |
-| APIService | REST API for webcam ingestion and frontend reads; validates API key; stores/retrieves S3/DB data; uses Redis cache; returns cached results on cache hit. |
-| ObjectStorage (S3) | Stores original/compressed images and generated videos. |
+| FrontendWebApplication | Angular browser UI for home/search, autocomplete, topic detail page (video, plot, date-picker, hour slider), navigation and human-readable errors. Hosted on Amplify. |
+| APIService | API Gateway with Lambdas for webcam ingestion (API key) and frontend reads; uses Redis cache; issues presigned S3 URLs. |
+| ObjectStorage (S3) | Stores original images, compressed images and generated videos (prefixes `originals/`, `compressed/`, `videos/`). |
 | Database (Postgres) | Stores image location, topic, timestamps, and weather metadata; source for available dates/hours and video generation inputs. |
 | Cache (Redis) | Caches topic/time-period query results for fast retrieval. |
-| PictureService | Compresses/resizes newly ingested images and stores compressed output in S3. |
-| VideoService | Scheduled generation of per-topic/per-period videos from stored images; stores videos in S3. |
-| Scheduler | Time-based trigger for VideoService. |
+| PictureService | Compresses/resizes newly uploaded images and stores the compressed output in S3. |
+| VideoService | Scheduled generation of per-topic/per-hour videos from the compressed images; stores videos in S3. |
+| Scheduler | EventBridge rule that triggers the VideoService every hour. |
 
-Important Interfaces
-:   
+### Important interfaces
+
 | Interface | Description |
 |---|---|
-| Webcam ingestion API | REST POST endpoint(s) accepting image, topic, metadata; requires API key; returns good error codes. |
-| Frontend read API | GET endpoint(s) for topic autocomplete, topic availability (dates/hours), and topic/time-period data (video + hourly-averaged plot data). |
-| Storage interfaces | S3 object read/write; Postgres read/write; Redis get/put. |
-| Processing triggers | DB new-entry event to PictureService; scheduled trigger to VideoService. |
+| Webcam ingestion API | `POST /images` with topic and metadata; requires API key; returns a presigned upload URL or a good error code. |
+| Frontend read API | `GET /topics`, `GET /availability`, `GET /data` (details in [5.2](#section-level-2)). |
+| Storage interfaces | S3 object read/write (incl. presigned URLs); Postgres read/write; Redis get/put. |
+| Processing triggers | S3 `ObjectCreated` on `originals/` → PictureService; EventBridge schedule → VideoService. |
 
 ### FrontendWebApplication (black box)
 
-*Purpose/Responsibility*
-:   Provide the browser-based Weather Archive UI as an Angular/TypeScript single-page application.
+**Purpose/Responsibility:** Provide the browser-based Weather Archive UI as an Angular/TypeScript single-page application, hosted on AWS Amplify.
 
-*Interface(s)*
-:   Target: HTTP GET to APIService; renders pages in browser.
+**Interface(s):** Target: HTTP GET to APIService; video via presigned S3 URL; renders pages in browser.
 
-*Fulfilled Requirements (design target)*
-:   Stories 1-10. Displays logo/search/home, autocomplete topics, validates selectable topics, navigates to topic page, shows heading/video/plot/date-picker/hour slider, restricts to available dates/hours, navigates home via logo, shows human-readable errors.
+**Fulfilled requirements (design target):** Stories 1-10. Displays logo/search/home, autocomplete topics, validates selectable topics, navigates to topic page, shows heading/video/plot/date-picker/hour slider, restricts to available dates/hours, navigates home via logo, shows human-readable errors.
 
 <a id="frontendwebapplication-status"></a>
 
-*Current implementation status (draft)*
-:   The draft is a static Angular component and does not yet reach the target above. Implemented: Story 1 (logo, search bar, button) and partly Story 4 (a "City not found" message). Not yet implemented: Stories 2-3 (autocomplete / select-only), 5 (navigation to a detail page), 6-8 (detail page, video, plot, date-picker, hour slider), 9 (logo as home link) and 10 (full human-readable error handling). It uses a hardcoded six-city list (Vienna, Berlin, Paris, London, Amsterdam, Peking) with exact-match validation, makes no APIService calls (no HTTP client configured), and has no routing.
+**Current implementation status (draft):** The draft is a static Angular component and does not yet reach the target above. Implemented: Story 1 (logo, search bar, button) and partly Story 4 (a "City not found" message). Not yet implemented: Stories 2-3 (autocomplete / select-only), 5 (navigation to a detail page), 6-8 (detail page, video, plot, date-picker, hour slider), 9 (logo as home link) and 10 (full human-readable error handling). It uses a hardcoded six-city list (Vienna, Berlin, Paris, London, Amsterdam, Peking) with exact-match validation, makes no APIService calls (no HTTP client configured), and has no routing.
 
 ### APIService (black box)
 
-*Purpose/Responsibility*
-:   Central backend API for ingestion and read access.
+**Purpose/Responsibility:** Central backend API for ingestion and read access.
 
-*Interface(s)*
-:   REST POST (webcam), HTTP GET (frontend), S3/DB/Redis access.
+**Interface(s):** REST POST (webcam), HTTP GET (frontend), S3/DB/Redis access.
 
-*Fulfilled Requirements*
-:   Stories 11-21. Accepts webcam POST data, enforces API key, returns good error codes, stores image in S3 and metadata in Postgres, retrieves from DB/S3, uses Redis cache, skips DB and returns cached result on cache hit.
+**Fulfilled requirements:** Stories 11-21. Accepts webcam POST data, enforces API key, returns good error codes, lets the webcam store the image in S3 (presigned URL) and stores metadata in Postgres, retrieves from DB/S3, uses Redis cache, skips DB and returns cached result on cache hit.
 
 ### ObjectStorage (S3) (black box)
 
-*Purpose/Responsibility*
-:   Persistent object storage for images and videos.
+**Purpose/Responsibility:** Persistent object storage for images and videos.
 
-*Interface(s)*
-:   S3 object APIs (put/get).
+**Interface(s):** S3 object APIs (put/get), presigned URLs, `ObjectCreated` event notifications.
 
-*Fulfilled Requirements*
-:   Stories 14, 17, 23, 24, 30 (and supports 25, 28 by storing processed media).
+**Fulfilled requirements:** Stories 14, 17, 23, 24, 30 (and supports 25, 28 by storing processed media).
 
 ### Database (Postgres) (black box)
 
-*Purpose/Responsibility*
-:   Persistent relational storage for metadata and media references.
+**Purpose/Responsibility:** Persistent relational storage for metadata and media references.
 
-*Interface(s)*
-:   SQL read/write.
+**Interface(s):** SQL read/write.
 
-*Fulfilled Requirements*
-:   Stories 15, 16, 20, 22, 27 (and supports 7, 8, 28, 29 by providing available periods/entries).
+**Fulfilled requirements:** Stories 15, 16, 27 (and supports 7, 8, 22, 28, 29 by providing entries and available periods).
 
 ### Cache (Redis) (black box)
 
-*Purpose/Responsibility*
-:   Cache topic/time-period query results.
+**Purpose/Responsibility:** Cache topic/time-period query results.
 
-*Interface(s)*
-:   Redis GET/PUT.
+**Interface(s):** Redis GET/PUT.
 
-*Fulfilled Requirements*
-:   Stories 18-21.
+**Fulfilled requirements:** Stories 18-21 (together with the APIService).
 
 ### PictureService (black box)
 
-*Purpose/Responsibility*
-:   Compress/resize ingested images.
+**Purpose/Responsibility:** Compress/resize ingested images.
 
-*Interface(s)*
-:   Triggered by new DB entry/image-location event; reads/writes S3.
+**Interface(s):** Triggered by S3 `ObjectCreated` on `originals/` (the image of a new DB entry has arrived); reads/writes S3; updates the DB entry.
 
-*Fulfilled Requirements*
-:   Stories 22-25.
+**Fulfilled requirements:** Stories 22-25.
 
 ### VideoService (black box)
 
-*Purpose/Responsibility*
-:   Generate videos per topic and time period.
+**Purpose/Responsibility:** Generate one video per topic and hour.
 
-*Interface(s)*
-:   Scheduled trigger; reads DB; reads/writes S3.
+**Interface(s):** Scheduled trigger; reads DB; reads compressed images and writes videos in S3.
 
-*Fulfilled Requirements*
-:   Stories 26-30.
+**Fulfilled requirements:** Stories 26-30.
 
 ### Scheduler (black box)
 
-*Purpose/Responsibility*
-:   Invoke VideoService on a configured schedule/time period.
+**Purpose/Responsibility:** Invoke the VideoService every hour, a few minutes after the full hour.
 
-*Interface(s)*
-:   Time-based trigger to VideoService.
+**Interface(s):** EventBridge rule with Lambda target.
 
-*Fulfilled Requirements*
-:   Story 26.
+**Fulfilled requirements:** Story 26.
+
+<a id="section-level-2"></a>
 
 ## 5.2 Level 2
 
-No further level-2 decomposition is specified at this draft stage. The components above are sufficient to cover the current requirements and the Arc42 draft scope.
+### 5.2.1 APIService (whitebox)
+
+```plantuml
+@startuml
+skinparam defaultFontSize 12
+skinparam componentStyle rectangle
+top to bottom direction
+
+actor "Webcam" as Webcam
+component "FrontendWebApplication" as Frontend
+
+rectangle "APIService" {
+  component "API Gateway\n<<REST, API key + usage plan>>" as APIGW
+  component "ingest\n<<Lambda>>" as Ingest
+  component "getTopics\n<<Lambda>>" as Topics
+  component "getAvailability\n<<Lambda>>" as Avail
+  component "getTopicData\n<<Lambda>>" as Data
+}
+
+database "Postgres" as DB
+database "Redis Cloud" as Redis
+database "S3 media bucket" as S3
+
+Webcam --> APIGW : POST /images
+Frontend --> APIGW : GET /topics,\n/availability, /data
+APIGW --> Ingest
+APIGW --> Topics
+APIGW --> Avail
+APIGW --> Data
+Ingest --> DB : INSERT picture
+Ingest --> S3 : presign PUT
+Topics --> Redis
+Avail --> Redis
+Data --> Redis
+Topics --> DB
+Avail --> DB
+Data --> DB
+Data --> S3 : presign GET
+@enduml
+```
+
+| Route | API key | Lambda | Purpose |
+|---|---|---|---|
+| `POST /images` | required | `ingest` | Store topic + metadata, return a presigned upload URL for the image (AD-07). |
+| `GET /topics` | — | `getTopics` | Topics for the autocomplete. |
+| `GET /availability` | — | `getAvailability` | Available dates and hours of a topic. |
+| `GET /data` | — | `getTopicData` | Video URL (presigned) and hourly averages for a topic and period. |
+
+**Meaning of the plot.** The date-picker and the hour slider select one hour. The video shows that hour. The plot shows the 24 hourly averages (temperature, humidity, air pressure) of the selected day with the selected hour highlighted.
+
+### 5.2.2 ObjectStorage (S3 layout)
+
+| Prefix | Written by | Content |
+|---|---|---|
+| `originals/` | Webcam (presigned PUT) | Original high-resolution images. |
+| `compressed/` | PictureService | Compressed images. |
+| `videos/` | VideoService | Generated videos. |
+
+The frontend is not stored in this bucket; it is hosted on AWS Amplify.
+
+### 5.2.3 Database (table sketch)
+
+| Table | Columns |
+|---|---|
+| `picture` | `topic`, `ts`, `original_key`, `compressed_key`, `used_in_video`, `temp`, `humidity`, `pressure` |
+| `video` | `topic`, `period`, `video_key` |
+
+<!-- pagebreak -->
 
 # 9. Architecture Decisions
 
@@ -372,9 +498,11 @@ Important, expensive or risky architecture decisions, recorded as lightweight de
 | AD-01 | REST ingestion API secured by API key | Accepted | Stories 11-13 |
 | AD-02 | Images in S3, metadata in Postgres | Accepted | Stories 14-17 |
 | AD-03 | Cache-aside for topic/time-period reads | Accepted | Stories 18-21 |
-| AD-04 | Event-driven image compression | Accepted | Stories 22-25 |
-| AD-05 | Scheduled per-period video generation | Accepted | Stories 26-30 |
+| AD-04 | Image compression triggered by the S3 upload | Accepted | Stories 22-25 |
+| AD-05 | Hourly MP4 video generation | Accepted | Stories 26-30 |
 | AD-06 | Validated selection and tiered error messages | Accepted | Stories 2-4, 7-8, 10, 13 |
+| AD-07 | Media transfer via presigned S3 URLs | Accepted | Stories 6, 11, 14, 17 |
+| AD-08 | Lambdas in a VPC with NAT gateway | Accepted | Stories 15-21, 27 |
 
 ## 9.1 Decision Records
 
@@ -383,16 +511,16 @@ Important, expensive or risky architecture decisions, recorded as lightweight de
 *Status:* Accepted · *Related requirements:* Stories 11-13
 
 **Context**
-Webcams post images unattended, around the clock, from city networks over the public internet. Unauthenticated or misconfigured devices must be rejected with clear error codes, and the webcam firmware can only send simple HTTP requests. The fleet is operator-owned and known in advance (the company installed the webcams), so keys can be issued per device.
+Webcams post data unattended, around the clock, from city networks over the public internet. Unauthenticated or misconfigured devices must be rejected with clear error codes. *Assumptions (not stated in the specification):* the webcam firmware can only send simple HTTP requests, and the fleet is operator-owned and known in advance (the company installed the webcams), so keys can be issued per device.
 
 **Decision**
-Expose a RESTful HTTPS endpoint that accepts image + topic + metadata and authenticates callers with an API key; return good error codes on failure.
+Expose a RESTful HTTPS endpoint on API Gateway that accepts topic + metadata and authenticates callers with an API key (API Gateway API key with usage plan); return good error codes on failure. The image itself is uploaded via a presigned URL returned by this endpoint (AD-07).
 
 **Alternatives considered**
 OAuth2 client credentials (webcams cannot run a token flow; heavier ops) · mutual TLS with per-device certificates (strongest, but certificate distribution/rotation for many devices is expensive) · IP allowlist (breaks on dynamic city uplinks).
 
 **Consequences**
-*Easier:* trivial adoption by webcam operators, stateless key validation at the Lambda, no session handling.
+*Easier:* trivial adoption by webcam operators, stateless key validation at API Gateway, no session handling.
 *Harder:* key rotation and revocation are manual and undocumented so far; a leaked key is only detectable statistically; key material must be held in secrets management rather than configuration files.
 
 ### AD-02 — Images in S3, metadata in Postgres
@@ -406,7 +534,7 @@ Images are large binaries read as whole objects, while metadata is small, struct
 Store image objects in S3 and keep only the image location, topic, timestamps and weather metadata in Postgres.
 
 **Alternatives considered**
-Images as Postgres `bytea` columns (no independent scaling, DB bloat, expensive whole-object reads) · metadata as S3 sidecar objects or object tags (no efficient range/aggregate queries) · a single document store for both (contradicts constraints C-01/C-02).
+Images as Postgres `bytea` columns (no independent scaling, DB bloat, expensive whole-object reads) · metadata as S3 sidecar objects or object tags (no efficient range/aggregate queries) · a single document store for both (contradicts constraint C-01).
 
 **Consequences**
 *Easier:* cheap object storage for media, direct retrieval for frontend and processing services, independent scaling of media and metadata, efficient SQL for availability and averages.
@@ -427,41 +555,45 @@ Write-through cache on ingestion (adds a write path for data that may never be r
 
 **Consequences**
 *Easier:* DB load and read latency drop; Story 20 is satisfied structurally rather than by convention; video and plot data for popular periods is served cheaply.
-*Harder:* newly ingested images can be invisible in already-cached periods until the entry expires or is invalidated, so a TTL/invalidation rule must be defined; Redis becomes a runtime dependency whose outage must degrade to the uncached path; the `topic + period` cache key turns into an architectural contract shared by API and VideoService.
+*Harder:* newly ingested images can be invisible in already-cached periods until the entry expires or is invalidated, so a TTL/invalidation rule must be defined; Redis becomes a runtime dependency whose outage must degrade to the uncached path; the `topic + period` cache key is a contract between the read endpoints of the APIService.
 
-### AD-04 — Event-driven image compression
+### AD-04 — Image compression triggered by the S3 upload
 
 *Status:* Accepted · *Related requirements:* Stories 22-25
 
 **Context**
-Original webcam images are larger than needed for display and video assembly, but compression must not delay ingestion or block the webcam's POST.
+Original webcam images are larger than needed for display and video assembly, but compression must not delay ingestion or block the webcam's POST. Story 22 asks for a notification on a new DB entry. According to the course FAQ, a trigger on RDS inserts may not work and the event source may be chosen freely. Because of AD-07 the DB entry is created *before* the image exists in S3, so an event on the insert would fire too early.
 
 **Decision**
-Trigger PictureService on a new DB entry (image location); it reads the original from S3, compresses/resizes it, and stores the compressed variant in S3, keeping the original.
+PictureService is triggered by an S3 `ObjectCreated` event on the prefix `originals/`, i.e. when the image of the new DB entry has arrived. It reads the original from S3, compresses/resizes it, stores the compressed variant under `compressed/` (keeping the original) and updates the DB entry.
 
 **Alternatives considered**
-Compress synchronously during upload in the API (adds upload latency and Lambda duration cost, couples ingestion to image processing) · compress in the webcam (untrusted clients, inconsistent results) · nightly batch compression (images unavailable for hours).
+`ingest` Lambda writes the DB entry and then invokes PictureService asynchronously (closest to Story 22, but fires before the upload) · Postgres trigger via the RDS `aws_lambda` extension (extra IAM and network effort; also fires before the upload) · compress synchronously during upload in the API (adds upload latency, couples ingestion to image processing) · compress in the webcam (untrusted clients, inconsistent results) · nightly batch compression (images unavailable for hours).
 
 **Consequences**
-*Easier:* ingestion stays fast and returns immediately; the untouched original remains available for reprocessing with better algorithms later; compression scales independently.
-*Harder:* the compressed variant is eventually consistent, so readers must tolerate "compressed not yet available"; event delivery is at-least-once, so the Lambda must be idempotent; the concrete event mechanism is still open (see 9.2).
+*Easier:* ingestion stays fast; the trigger fires exactly when the image is available; the untouched original remains available for reprocessing; compression scales independently.
+*Harder:* deviates from the wording of Story 22 (justified above); the compressed variant is eventually consistent, so readers must tolerate "compressed not yet available"; event delivery is at-least-once, so the Lambda must be idempotent; PictureService needs DB access and therefore runs in the VPC (AD-08).
 
-### AD-05 — Scheduled per-period video generation
+### AD-05 — Hourly MP4 video generation
 
 *Status:* Accepted · *Related requirements:* Stories 26-30
 
 **Context**
-Users consume one video per topic and period. Rendering is long-running and expensive, and Story 29 forbids reusing a picture that already appeared in a past video.
+Users consume one video per topic and period. Rendering is long-running and expensive, and Story 29 forbids reusing a picture that already appeared in a past video. The course FAQ asks for a schedule (EventBridge/CloudWatch schedules), an adequate timespan and a format the browser can play. The UI selects one date and one hour (Stories 6-8), so timespan and UI must match.
 
 **Decision**
-A scheduler triggers VideoService for a specific time period; it reads the DB entries for that topic/period, builds the video from the stored images, and writes it to S3. Pictures already used in a previous video are excluded.
+- **Period:** one video per topic and hour. 12 pictures per hour give a video of about 3 s at 4 fps.
+- **Trigger:** EventBridge rule a few minutes after every full hour (e.g. `cron(5 * * * ? *)`), so that the PictureService has finished.
+- **Input:** the compressed images.
+- **Format:** MP4 with H.264 (`yuv420p`, `+faststart`), created with FFmpeg as Lambda layer.
+- **No reuse:** pictures already used in a video are marked (`used_in_video`) and excluded.
 
 **Alternatives considered**
 Render on the first user request (unbounded latency plus duplicate work for concurrent viewers) · assemble the video in the browser (infeasible for hundreds of images) · continuous streaming pipeline (over-engineered for the required scope).
 
 **Consequences**
 *Easier:* predictable, off-peak load; reads become a plain object GET from S3; no rendering code path on the user-facing critical path.
-*Harder:* the first viewer of a new period has to wait until the schedule has run; Lambda's 15-minute and memory limits cap how long a period may be, so long ranges must be chunked; "no reuse" requires persisted per-image state (used flag) and makes re-runs for a corrected period non-trivial.
+*Harder:* the first viewer of a new period has to wait until the schedule has run; Lambda's 15-minute and memory limits cap how long a period may be; "no reuse" requires persisted per-image state (used flag) and makes re-runs for a corrected period non-trivial.
 
 ### AD-06 — Validated selection and tiered error messages
 
@@ -477,12 +609,55 @@ The frontend offers only valid topics (autocomplete) and only available dates/ho
 Server-side validation only, surfacing errors after submit (extra round trips, invalid selections look like system failures) · free-text topic/date entry with a "no data" page (contradicts Stories 2-4).
 
 **Consequences**
-*Easier:* fewer error paths in the UI because invalid input cannot be produced; one availability endpoint serves both the pickers and the autocomplete.
+*Easier:* fewer error paths in the UI because invalid input cannot be produced; separate endpoints serve the autocomplete (`GET /topics`) and the pickers (`GET /availability`).
 *Harder:* the frontend needs the availability data up front (an additional round trip per topic), that data must be fresh, and it interacts with caching (AD-03) — stale availability would allow selections that lead nowhere.
+
+### AD-07 — Media transfer via presigned S3 URLs
+
+*Status:* Accepted · *Related requirements:* Stories 6, 11, 14, 17
+
+**Context**
+The pictures are high resolution. API Gateway accepts payloads up to 10 MB, but a synchronous Lambda invocation is limited to 6 MB for request and response, and binary data sent as Base64 grows by about 33 %. Uploading an image through API Gateway into a Lambda can therefore fail; the same limit applies to returning a video through a Lambda response.
+
+**Decision**
+- **Upload:** the webcam calls `POST /images` with topic and metadata (API key). The API stores the entry and returns a presigned S3 PUT URL; the webcam uploads the image directly to S3.
+- **Delivery:** `GET /data` returns a presigned S3 GET URL for the video; the browser loads the video directly from S3.
+
+**Alternatives considered**
+Image as Base64 in the POST body (fails for large images) · CloudFront URL for video delivery (possible later optimisation).
+
+**Consequences**
+*Easier:* no size limit from Lambda; less Lambda runtime; the bucket stays private.
+*Harder:* ingestion is a two-step flow for the webcam; an entry can exist without an image if the upload fails (AD-02).
+
+### AD-08 — Lambdas in a VPC with NAT gateway
+
+*Status:* Accepted · *Related requirements:* Stories 15-21, 27
+
+**Context**
+RDS Postgres runs in a VPC, so the Lambdas that access the database must also run in the VPC. Inside a VPC a Lambda has no internet access by default, but Redis Cloud is outside AWS and S3 must be reachable.
+
+**Decision**
+Lambdas run in private subnets of the VPC. They reach Redis Cloud through a NAT gateway and S3 through a VPC endpoint. This is implemented in `terraform/main.tf`.
+
+**Alternatives considered**
+Publicly accessible RDS (exposes the database to the internet).
+
+**Consequences**
+*Easier:* the database is never exposed to the internet.
+*Harder:* the NAT gateway costs money even when idle.
 
 ## 9.2 Notes / open points (draft)
 
-- The exact event mechanism for “new DB entry” (Story 22) is not specified (e.g., DB stream/trigger/Lambda integration); the architecture only assumes a DB-entry-driven trigger.
-- The generation period for VideoService (Story 26) is not fixed: the UI implies an hour (date-picker + hour slider, Stories 6-8), but per-hour, per-day or configurable periods differ greatly in video size and Lambda runtime (see 2.3, AD-05). The concrete trigger mechanism (e.g. an EventBridge schedule rule) is likewise unspecified.
-- The exact API routes/payload schemas and the average-calculation endpoint/query shape are not specified; they should return the data needed by the UI (topics, availability, video, hourly averages).
-- Cache invalidation/TTL for topic/time-period results (AD-03) and the persisted "picture already used" state (AD-05) still need a concrete rule.
+- The exact API payload schemas and error codes are not specified yet; they should return the data needed by the UI (topics, availability, video, hourly averages).
+- Cache invalidation/TTL for topic/time-period results (AD-03) still needs a concrete rule.
+- The Terraform draft still routes all API calls to one placeholder Lambda, uses `rate(1 hour)` for the schedule and has no S3 event for the PictureService; it must be aligned with AD-04, AD-05 and section 5.2.
+
+<!-- pagebreak -->
+
+# 12. Glossary
+
+| Term | Definition |
+|---|---|
+| Topic | A city with an installed webcam (e.g. Vienna). |
+| Time period | One hour of one day for one topic; the unit of a video and of the hour slider. |
