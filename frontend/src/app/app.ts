@@ -10,6 +10,8 @@ import { WeatherService } from './weather.service';
 })
 export class App {
   readonly message = signal('');
+  readonly validationError = signal('');
+  private selectedCity: string | null = null;
   private readonly weather = inject(WeatherService);
   readonly cities = signal<string[]>([]);
   readonly loading = signal(false);
@@ -44,8 +46,9 @@ export class App {
   });
 
   readonly activeCity = signal<string | null>(null);
+  private readonly candidate = computed(() => this.activeCity() ?? this.suggestions()[0]);
   readonly completion = computed(() => {
-    const match = this.activeCity() ?? this.suggestions()[0];
+    const match = this.candidate();
     const prefix = this.query();
     return match && prefix === prefix.trim() && prefix.length < match.length
       ? match
@@ -53,12 +56,19 @@ export class App {
   });
 
   completeCity(event: KeyboardEvent, input: HTMLInputElement): void {
-    const name = this.completion();
+    const name = this.candidate();
     if (event.key !== 'Tab' || !name || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) {
       return;
     }
     event.preventDefault();
     input.value = name;
+    this.selectCity(name);
+  }
+
+  selectCity(name: string): void {
+    this.selectedCity = name;
+    this.validationError.set('');
+    this.message.set('');
     this.dismissSuggestions();
   }
 
@@ -68,6 +78,8 @@ export class App {
   }
 
   showSuggestions(value: string): void {
+    this.selectedCity = null;
+    this.validationError.set('');
     this.activeCity.set(null);
     this.query.set(value);
     this.message.set('');
@@ -75,15 +87,19 @@ export class App {
 
   search(event: Event, query: string): void {
     event.preventDefault();
-    this.dismissSuggestions();
+    if (!this.cities().length) return;
 
-    const normalizedQuery = query.trim().toLowerCase();
-    const city = this.cities().find(
-      (name) => name.toLowerCase() === normalizedQuery,
-    );
+    if (this.selectedCity && query === this.selectedCity && this.cities().includes(query)) {
+      this.message.set(`Selected city: ${this.selectedCity}`);
+      return;
+    }
 
-    this.message.set(
-      city ? `Selected city: ${city}` : 'City not found. Choose a city from the suggestions.',
+    const prefix = query.trim().toLowerCase();
+    const hasMatches = this.cities().some(city => city.toLowerCase().startsWith(prefix));
+    this.validationError.set(
+      !prefix ? 'Enter a city and choose a suggestion.'
+        : hasMatches ? 'Select a suggestion with a click, Enter or Tab.'
+        : 'City not found. Try another city.',
     );
   }
 }

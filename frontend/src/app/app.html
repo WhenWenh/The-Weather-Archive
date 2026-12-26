@@ -1,10 +1,12 @@
 <main>
   <h1 class="logo">The Weather Archive</h1>
 
-  <form [attr.aria-busy]="loading()" (submit)="search($event, city.value)">
+  <form novalidate [attr.aria-busy]="loading()"
+        (submit)="options.closePanel(); search($event, city.value)">
     <label for="city">Search for a city</label>
     <div class="city-field">
-      <input id="city" name="city" type="search" #city
+      <input id="city" name="city" type="search" #city #options="matAutocompleteTrigger"
+             [attr.aria-invalid]="!!validationError()" aria-describedby="search-status"
              placeholder="Search cities" required [disabled]="!cities().length"
              [matAutocomplete]="cityOptions" (input)="showSuggestions(city.value)"
              (keydown)="completeCity($event, city)"
@@ -22,11 +24,13 @@
 
   <mat-autocomplete #cityOptions="matAutocomplete" aria-label="City suggestions"
                     (optionActivated)="activeCity.set($event.option?.value ?? null)"
-                    (optionSelected)="showSuggestions($event.option.value)">
+                    (optionSelected)="selectCity($event.option.value)">
     @for (name of suggestions(); track name) {
       <mat-option [value]="name">{{ name }}</mat-option>
     }
   </mat-autocomplete>
 
-  <p role="status">{{ message() }}</p>
+  <p id="search-status" role="status" [class.error]="validationError()">
+    {{ validationError() || message() }}
+  </p>
 </main>

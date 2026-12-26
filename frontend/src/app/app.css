@@ -71,3 +71,11 @@ button {
 p { 
     min-height: 1.5rem; 
 }
+
+.error {
+  color: #a11b21;
+}
+
+input[aria-invalid="true"] {
+  border-color: #a11b21;
+}
