@@ -5,12 +5,12 @@ import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { CitySearch } from './city-search';
 
-describe('App', () => {
+describe('CitySearch', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [CitySearch],
       providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
@@ -22,15 +22,14 @@ describe('App', () => {
   }
 
   it('shows only topics returned by the backend', async () => {
-    const { fixture, search } = await setupSearch(['Prague']);
-    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('The Weather Archive');
+    const { search } = await setupSearch(['Prague']);
     await search.enterText('P');
     const options = await search.getOptions();
     expect(await Promise.all(options.map(option => option.getText()))).toEqual(['Prague']);
   });
 
   it('keeps search disabled while loading and lets users retry a failed request', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(CitySearch);
     const root = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
     expect(root.querySelector('input')!.disabled).toBe(true);
@@ -50,7 +49,7 @@ describe('App', () => {
   });
 
   async function setupSearch(topics = ['Paris', 'Peking', 'Vienna']) {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(CitySearch);
     topicsRequest().flush({ topics });
     fixture.detectChanges();
     const loader = TestbedHarnessEnvironment.loader(fixture);
