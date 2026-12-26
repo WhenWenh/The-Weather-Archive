@@ -1,3 +1,4 @@
+-- Local fixtures only. The object keys do not require actual uploads.
 INSERT INTO picture (
     topic,
     ts,
@@ -13,5 +14,45 @@ VALUES (
     4.5,
     72,
     1013.2
+),
+(
+    'Berlin',
+    '2026-12-26T12:00:00Z',
+    'originals/Berlin/2026-12-26/12-00-00.jpg',
+    3.1,
+    81,
+    1012.0
+),
+(
+    'Paris',
+    '2026-12-26T12:00:00Z',
+    'originals/Paris/2026-12-26/12-00-00.jpg',
+    8.2,
+    65,
+    1011.4
+),
+(
+    'London',
+    '2026-12-26T12:00:00Z',
+    'originals/London/2026-12-26/12-00-00.jpg',
+    7.0,
+    83,
+    1010.2
+),
+(
+    'Peking',
+    '2026-12-26T12:00:00Z',
+    'originals/Peking/2026-12-26/12-00-00.jpg',
+    -3.2,
+    42,
+    1024.1
+),
+(
+    'Amsterdam',
+    '2026-12-26T12:00:00Z',
+    'originals/Amsterdam/2026-12-26/12-00-00.jpg',
+    5.3,
+    80,
+    1012.7
 )
 ON CONFLICT (original_key) DO NOTHING;
