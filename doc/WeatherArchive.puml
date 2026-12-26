@@ -1,53 +1,39 @@
 @startuml
 title System Architecture
 
-left to right direction
+skinparam defaultFontSize 12
+skinparam componentStyle rectangle
+top to bottom direction
 
 actor "User" as User
-actor "Webcam (fleet)" as Webcam <<Technology>>
+actor "Webcam\n(fleet)" as Webcam
 
-cloud "Amazon Web Services" as AWS {
-
-    component "FrontendWebApplication\n<<Angular, TypeScript>>" as Frontend
-
-    component "APIService\n<<Multiple Lambdas>>" as API
-
-    database "ObjectStorage\n<<S3>>" as S3
-
-    database "Database\n<<Postgres>>" as DB
-
-    component "PictureService\n<<Lambda>>" as Picture
-
-    component "VideoService\n<<Lambda>>" as Video
-
-    component "Scheduler\n<<Time-based trigger>>" as Scheduler
+rectangle "Amazon Web Services" as AWS {
+  component "FrontendWebApplication\n<<Angular, Amplify Hosting>>" as Frontend
+  component "APIService\n<<API Gateway + Lambdas>>" as API
+  database "Database\n<<RDS Postgres>>" as DB
+  database "ObjectStorage\n<<S3>>" as S3
+  component "PictureService\n<<Lambda>>" as Picture
+  component "VideoService\n<<Lambda>>" as Video
+  component "Scheduler\n<<EventBridge rule>>" as Scheduler
 }
 
-cloud "Redis Cloud" as RedisCloud {
-    database "Cache\n<<Redis>>" as Redis
+rectangle "Redis Cloud" as RedisCloud {
+  database "Cache\n<<Redis>>" as Redis
 }
 
-' User interaction
-User --> Frontend : GET
-
-' Frontend communication
-Frontend --> API : GET
-
-' Webcam communication (authenticated via API key)
-Webcam --> API : POST image + topic + metadata (API key)
-
-' API persistence and retrieval
-API --> S3 : Store / Retrieve images
-API --> DB : Store / Retrieve metadata
-API <--> Redis : GET/PUT cached results
-
-' Picture processing (triggered on new DB entry / image location)
-DB --> Picture : Event (New entry / image location)
-Picture --> S3 : Retrieve original / Store compressed
-
-' Video generation (scheduled per time period)
-Scheduler --> Video : Scheduled trigger
-Video --> DB : Read entries for topic/period
-Video --> S3 : Read images / Store generated video
-
+User --> Frontend : HTTPS GET
+User ..> S3 : video\n(presigned)
+Frontend --> API : GET topics /\navailability / data
+Webcam --> API : POST metadata\n(API key)
+Webcam ..> S3 : PUT image\n(presigned)
+API --> DB : store / read\nmetadata
+API --> S3 : presign URLs
+API -left-> Redis
+S3 --> Picture : ObjectCreated\n(originals/)
+Picture --> S3 : store compressed
+Picture --> DB : update entry
+Scheduler -right-> Video : hourly cron
+Video --> DB : read / mark entries
+Video --> S3 : read images /\nstore MP4
 @enduml
