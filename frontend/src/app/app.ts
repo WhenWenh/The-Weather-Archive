@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { WeatherService } from './weather.service';
 
 @Component({
   imports: [MatAutocompleteModule],
@@ -9,11 +10,37 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 })
 export class App {
   readonly message = signal('');
-  private readonly cities = ['Vienna', 'Berlin', 'Paris', 'London', 'Peking', 'Amsterdam'];
+  private readonly weather = inject(WeatherService);
+  readonly cities = signal<string[]>([]);
+  readonly loading = signal(false);
+  readonly loadFailed = signal(false);
+
+  constructor() {
+    this.loadTopics();
+  }
+
+  loadTopics(): void {
+    this.loading.set(true);
+    this.loadFailed.set(false);
+    this.message.set('Loading cities…');
+    this.weather.getTopics().subscribe({
+      next: (topics) => {
+        this.cities.set(topics);
+        this.loading.set(false);
+        this.message.set(topics.length ? '' : 'No cities available yet.');
+      },
+      error: () => {
+        this.loading.set(false);
+        this.loadFailed.set(true);
+        this.message.set('Could not load cities. Please try again.');
+      },
+    });
+  }
+
   private readonly query = signal('');
   readonly suggestions = computed(() => {
     const prefix = this.query().trim().toLowerCase();
-    return prefix ? this.cities.filter((name) => name.toLowerCase().startsWith(prefix)) : [];
+    return prefix ? this.cities().filter((name) => name.toLowerCase().startsWith(prefix)) : [];
   });
 
   readonly activeCity = signal<string | null>(null);
@@ -51,12 +78,12 @@ export class App {
     this.dismissSuggestions();
 
     const normalizedQuery = query.trim().toLowerCase();
-    const city = this.cities.find(
+    const city = this.cities().find(
       (name) => name.toLowerCase() === normalizedQuery,
     );
 
     this.message.set(
-      city ? `Selected city: ${city}` : 'City not found. Try Vienna or Berlin.',
+      city ? `Selected city: ${city}` : 'City not found. Choose a city from the suggestions.',
     );
   }
 }

@@ -1,22 +1,26 @@
 <main>
   <h1 class="logo">The Weather Archive</h1>
 
-  <form (submit)="search($event, city.value)">
+  <form [attr.aria-busy]="loading()" (submit)="search($event, city.value)">
     <label for="city">Search for a city</label>
     <div class="city-field">
       <input id="city" name="city" type="search" #city
-             placeholder="e.g. Vienna" required
-             [matAutocomplete]="cities" (input)="showSuggestions(city.value)"
+             placeholder="Search cities" required [disabled]="!cities().length"
+             [matAutocomplete]="cityOptions" (input)="showSuggestions(city.value)"
              (keydown)="completeCity($event, city)"
              (keydown.escape)="dismissSuggestions()">
       @if (completion(); as name) {
         <span class="completion" aria-hidden="true"><span>{{ city.value }}</span>{{ name.slice(city.value.length) }}</span>
       }
     </div>
-    <button type="submit">Search</button>
+    @if (loadFailed()) {
+      <button type="button" (click)="loadTopics()">Retry</button>
+    } @else {
+      <button type="submit" [disabled]="!cities().length">Search</button>
+    }
   </form>
 
-  <mat-autocomplete #cities="matAutocomplete" aria-label="City suggestions"
+  <mat-autocomplete #cityOptions="matAutocomplete" aria-label="City suggestions"
                     (optionActivated)="activeCity.set($event.option?.value ?? null)"
                     (optionSelected)="showSuggestions($event.option.value)">
     @for (name of suggestions(); track name) {

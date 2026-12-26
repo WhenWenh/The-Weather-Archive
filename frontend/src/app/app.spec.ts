@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { vi } from 'vitest';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -9,24 +11,48 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  function topicsRequest() {
+    return TestBed.inject(HttpTestingController).expectOne({ method: 'GET', url: '/topics' });
+  }
+
+  it('shows only topics returned by the backend', async () => {
+    const { fixture, search } = await setupSearch(['Prague']);
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('The Weather Archive');
+    await search.enterText('P');
+    const options = await search.getOptions();
+    expect(await Promise.all(options.map(option => option.getText()))).toEqual(['Prague']);
   });
 
-  it('should render title', async () => {
+  it('keeps search disabled while loading and lets users retry a failed request', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('The Weather Archive');
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    expect(root.querySelector('input')!.disabled).toBe(true);
+    topicsRequest().flush({}, { status: 500, statusText: 'Server error' });
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Could not load cities');
+    root.querySelector('button')!.click();
+    topicsRequest().flush({ topics: ['Vienna'] });
+    fixture.detectChanges();
+    expect(root.querySelector('input')!.disabled).toBe(false);
   });
 
-  async function setupSearch() {
+  it('explains an empty list of topics', async () => {
+    const { fixture, search } = await setupSearch([]);
+    expect(await search.isDisabled()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('No cities available');
+  });
+
+  async function setupSearch(topics = ['Paris', 'Peking', 'Vienna']) {
     const fixture = TestBed.createComponent(App);
+    topicsRequest().flush({ topics });
+    fixture.detectChanges();
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const search = await loader.getHarness(MatAutocompleteHarness);
     return { fixture, search };
