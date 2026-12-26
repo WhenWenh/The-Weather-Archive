@@ -8,6 +8,7 @@
   "db:down": "docker compose down",
   "db:logs": "docker compose logs -f postgres",
   "db:status": "docker compose ps",
+  "dev:topics": "tsx --env-file=.env local/getTopics.ts",
   "typecheck": "tsc --noEmit",
   "test": "vitest run"
   },
