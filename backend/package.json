@@ -4,6 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+  "db:up": "docker compose up -d --wait",
+  "db:down": "docker compose down",
+  "db:logs": "docker compose logs -f postgres",
+  "db:status": "docker compose ps",
   "typecheck": "tsc --noEmit",
   "test": "vitest run"
   },

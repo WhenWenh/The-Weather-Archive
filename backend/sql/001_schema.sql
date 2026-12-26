@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS picture (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    topic VARCHAR(100) NOT NULL,
+    ts TIMESTAMPTZ NOT NULL,
+
+    original_key TEXT NOT NULL UNIQUE,
+    compressed_key TEXT,
+
+    used_in_video BOOLEAN NOT NULL DEFAULT FALSE,
+
+    temp DOUBLE PRECISION,
+    humidity DOUBLE PRECISION,
+    pressure DOUBLE PRECISION
+);
+
+CREATE INDEX IF NOT EXISTS idx_picture_topic_ts
+    ON picture (topic, ts DESC);
+
+
+CREATE TABLE IF NOT EXISTS video (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    topic VARCHAR(100) NOT NULL,
+    period TIMESTAMPTZ NOT NULL,
+    video_key TEXT NOT NULL UNIQUE,
+
+    UNIQUE (topic, period)
+);
