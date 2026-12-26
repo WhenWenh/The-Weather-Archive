@@ -1,0 +1,19 @@
+:host {
+  display: grid;
+  min-height: 95vh;
+  place-items: center;
+  padding: 0 1rem;
+  color: #172b42;
+  font-family: system-ui, sans-serif;
+  letter-spacing: normal;
+}
+
+main {
+  width: min(100%, 34rem);
+  text-align: center;
+}
+
+.logo {
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  letter-spacing: -.04em;
+}

@@ -1,22 +1,12 @@
 :host {
-  display: grid;
-  min-height: 95vh;
-  place-items: center;
-  padding: 0 1rem;
-  color: #172b42;
+  display: block;
 }
 
-:host, mat-option {
+mat-option {
   font-family: system-ui, sans-serif;
   letter-spacing: normal;
 }
 
-main { 
-    width: min(100%, 34rem); text-align: center; }
-.logo { 
-    font-size: clamp(2rem, 7vw, 3.5rem);
-    letter-spacing: -.04em;
-}
 form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -53,21 +43,29 @@ input:not(:focus) + .completion {
   visibility: hidden;
 }
 
-input, button { 
-    font: inherit; 
-    padding: .75rem 1rem; 
-    border-radius: .75rem; 
+input, button {
+    font: inherit;
+    padding: .75rem 1rem;
+    border-radius: .75rem;
 }
-input { 
-    border: 1px solid #8595a7; 
+input {
+    border: 1px solid #8595a7;
 }
-button { 
-    justify-self: center; 
-    border: 0; 
-    background: #1559a4; 
-    color: white; 
-    cursor: pointer; 
+button {
+    justify-self: center;
+    border: 0;
+    background: #1559a4;
+    color: white;
+    cursor: pointer;
 }
-p { 
-    min-height: 1.5rem; 
+p {
+    min-height: 1.5rem;
+}
+
+.error {
+  color: #a11b21;
+}
+
+input[aria-invalid="true"] {
+  border-color: #a11b21;
 }
