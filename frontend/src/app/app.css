@@ -4,7 +4,11 @@
   place-items: center;
   padding: 0 1rem;
   color: #172b42;
+}
+
+:host, mat-option {
   font-family: system-ui, sans-serif;
+  letter-spacing: normal;
 }
 
 main { 
@@ -24,9 +28,31 @@ form label {
   grid-column: 1 / -1;
 }
 
-form input {
-  min-width: 0;
+.city-field {
+  position: relative;
 }
+
+.city-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.completion {
+  position: absolute;
+  inset: 0 2.5rem 0 calc(1rem + 1px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+  color: #78889a;
+}
+
+.completion span,
+input:not(:focus) + .completion {
+  visibility: hidden;
+}
+
 input, button { 
     font: inherit; 
     padding: .75rem 1rem; 
